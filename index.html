@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rak APK</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#e9eaec;--mute:#92969e;--line:rgba(255,255,255,.11)}
+*{box-sizing:border-box;margin:0}
+body{font:400 14px/1.6 Sora,system-ui,sans-serif;background:radial-gradient(circle at 90% 0,#4a4e56,transparent 45%),radial-gradient(circle at 0 100%,#2c2f35,transparent 45%),#0e0f11 fixed;color:var(--ink);min-height:100vh;padding:0 16px 40px}
+main,nav{max-width:760px;margin:auto}
+.glass{background:rgba(255,255,255,.06);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.15);border-radius:22px;padding:18px}
+nav{position:sticky;top:10px;z-index:5;display:flex;gap:8px;align-items:center;margin-top:10px;padding:10px;border-radius:999px}
+input,select,textarea{width:100%;min-width:0;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:10px 14px;font:inherit;margin:4px 0 10px}
+nav input{margin:0;border-radius:999px}
+option{background:#1b1d21}
+button,.btn{font:600 13px Sora,sans-serif;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap;display:inline-block}
+.main{background:var(--ink);color:#101114}
+:focus-visible{outline:2px solid var(--ink)}
+h1{font-weight:300;font-size:1.8rem}h2{font-weight:600;font-size:1.05rem;margin:22px 0 10px}
+small{color:var(--mute);display:block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 12px}
+.app{color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.icon{width:100%;aspect-ratio:1;border-radius:22%;object-fit:cover;background:#25282e;border:1px solid var(--line)}
+.head{display:flex;gap:16px;align-items:center;margin:18px 0}.head .icon{width:92px}
+.shots{display:flex;gap:10px;overflow-x:auto}.shots img{height:280px;border-radius:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+p.desc{white-space:pre-wrap}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:500px;margin:auto}
+#msg:empty,[hidden]{display:none!important}
+h1.hero{font-size:2.3rem;font-weight:600;line-height:1.15;margin:28px 0 8px}
+.tools{margin-top:24px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.app{display:flex;gap:14px;align-items:center}.app .icon{width:64px;flex:none}.app div{min-width:0}
+.menu{position:fixed;inset:0 0 0 auto;width:min(300px,82vw);z-index:9;border-radius:22px 0 0 22px;display:flex;flex-direction:column;gap:10px;background:rgba(20,22,26,.92)}
+.chip{border:1px solid var(--line);border-radius:10px;padding:5px 12px;color:var(--mute)}
+.md{overflow-wrap:anywhere;margin-top:10px}.md img{max-width:100%}.md table{display:block;overflow-x:auto;border-collapse:collapse}.md td,.md th{border:1px solid var(--line);padding:5px 10px}
+</style>
+</head>
+<body>
+<nav class="glass"><a class="btn" href="#">Rak APK</a><span style="flex:1"></span><button id="burger" aria-label="Menu">☰</button></nav>
+<aside id="menu" class="glass menu" hidden><button id="close">Tutup</button><a class="btn" href="#">Jelajahi</a><a class="btn" href="#admin">Admin</a></aside>
+<main>
+<section id="home">
+ <h1 class="hero">Aplikasi Android, siap dipasang.</h1><small>Cari, baca info lengkapnya, lalu unduh.</small>
+ <h2>Terbaru</h2><div id="featured" class="glass"></div>
+ <div class="glass tools"><input id="q" type="search" placeholder="Cari aplikasi" aria-label="Cari aplikasi"><select id="sort" aria-label="Urutkan"><option value="new">Terbaru dulu</option><option value="az">Nama A–Z</option></select><div class="chips" id="chips"></div></div>
+ <small id="count" style="margin:14px 0"></small><div class="grid" id="grid"></div>
+</section>
+<section id="detail" hidden></section>
+<section id="admin" hidden>
+ <h2>Kelola aplikasi</h2>
+ <form id="login" class="glass"><label>Token GitHub<input id="token" type="password" required autocomplete="off"></label><button class="main">Masuk</button></form>
+ <form id="up" class="glass" hidden>
+  <label>File aplikasi (maks. 50 MB)<input name="apk" type="file" accept=".apk,.xapk,.apks,.apkm" required></label>
+  <img id="preview" class="icon" style="width:80px" alt="Ikon terdeteksi" hidden>
+  <label>Nama aplikasi<input name="name" required maxlength="50"></label>
+  <label>Versi<input name="version" required placeholder="1.0"></label>
+  <label>Kategori<select name="category"><option>Aplikasi</option><option>Game</option><option>Alat</option><option>Hiburan</option></select></label>
+  <label>Deskripsi<textarea name="desc" rows="4"></textarea></label>
+  <label>Ikon (isi hanya jika tidak terdeteksi)<input name="icon" type="file" accept="image/*"></label>
+  <label>Cuplikan layar (maks. 4)<input name="shots" type="file" accept="image/*" multiple></label>
+  <label>README.md<textarea name="readme" rows="10"></textarea></label>
+  <button class="main">Terbitkan</button> <button type="button" id="out">Keluar</button>
+ </form>
+</section>
+</main>
+<div id="msg" class="glass" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/app-info-parser@1.1.6/dist/app-info-parser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script>
+// Pemilik dan repo penyimpanan
+const OWNER='ZamzzxZyx';
+const REPO='rak-apk';
+
+const API=`https://api.github.com/repos/${OWNER}/${REPO}`;
+const RAW=`https://raw.githubusercontent.com/${OWNER}/${REPO}/main/`;
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem('rak')||'',apps=[],cat='Semua';
+const say=t=>$('msg').textContent=t;
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const src=p=>RAW+p;
+
+async function gh(path,method='GET',body){
+  const r=await fetch(API+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+token},body:body&&JSON.stringify(body)});
+  if(!r.ok){const e=new Error(r.status===401?'token salah':'GitHub menolak (kode '+r.status+')');e.status=r.status;throw e}
+  return r.json();
+}
+const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(new Error('file tidak terbaca'));r.readAsDataURL(blob)});
+
+async function catalog(){
+  if(!token){
+    const r=await fetch(src('apps.json')+'?t='+Date.now());
+    if(r.status===404)return{list:[]};
+    if(!r.ok)throw new Error('kode '+r.status);
+    return{list:await r.json()};
+  }
+  try{
+    const f=await gh('/contents/apps.json');
+    const bytes=Uint8Array.from(atob(f.content.replace(/\n/g,'')),c=>c.charCodeAt(0));
+    return{list:JSON.parse(new TextDecoder().decode(bytes)),sha:f.sha};
+  }catch(e){if(e.status===404)return{list:[]};throw e}
+}
+async function saveCatalog(change){
+  const {list,sha}=await catalog(),next=change(list);
+  await gh('/contents/apps.json','PUT',{message:'perbarui katalog',sha,content:await b64(new Blob([JSON.stringify(next)]))});
+  apps=next;
+}
+
+function render(){
+  const id=decodeURIComponent(location.hash.slice(1)),a=apps.find(x=>x.id===id);
+  $('home').hidden=!!a||id==='admin';$('detail').hidden=!a;$('admin').hidden=id!=='admin';
+  $('login').hidden=!!token;$('up').hidden=!token;
+  $('menu').hidden=true;
+  $('chips').replaceChildren(...['Semua','Aplikasi','Game','Alat','Hiburan'].map(c=>el('button',{textContent:c+' '+apps.filter(x=>c==='Semua'||x.category===c).length,className:c===cat?'main':'',onclick:()=>{cat=c;render()}})));
+  const q=$('q').value.toLowerCase();
+  const shown=apps.filter(x=>(cat==='Semua'||x.category===cat)&&(x.name+' '+(x.pkg||'')).toLowerCase().includes(q));
+  if($('sort').value==='az')shown.sort((x,y)=>x.name.localeCompare(y.name));
+  const card=x=>el('a',{className:'app glass',href:'#'+x.id},el('img',{className:'icon',src:src(x.icon),alt:''}),el('div',{},el('strong',{textContent:x.name}),el('small',{textContent:(x.desc||'').slice(0,70)}),el('small',{textContent:`${x.category}, ${x.size}`})));
+  $('featured').replaceChildren(apps.length?card(apps[0]):'Belum ada aplikasi.');
+  $('grid').replaceChildren(...shown.map(card));
+  $('count').textContent=`Menampilkan ${shown.length} dari ${apps.length} aplikasi`;
+  if(!a)return;
+  const del=el('button',{textContent:'Hapus',hidden:!token,onclick:async()=>{
+    if(!confirm('Hapus '+a.name+' dari toko?'))return;
+    try{await saveCatalog(l=>l.filter(x=>x.id!==a.id));location.hash='';say('Aplikasi dihapus dari toko.')}catch(e){say('Gagal: '+e.message)}
+  }});
+  const md=el('div',{className:'md',innerHTML:DOMPurify.sanitize(marked.parse(a.readme||'Belum ada README.'))});
+  const chips=[a.category,'versi '+a.version,a.size,a.pkg,a.minSdk&&'min SDK '+a.minSdk].filter(Boolean);
+  $('detail').replaceChildren(
+    el('p',{},el('a',{className:'btn',href:'#',textContent:'Beranda'})),
+    el('div',{className:'head'},el('img',{className:'icon',src:src(a.icon),alt:''}),el('div',{},el('h1',{textContent:a.name}),el('small',{textContent:a.desc||''}))),
+    el('div',{className:'row'},...chips.map(t=>el('span',{className:'chip',textContent:t}))),
+    el('div',{className:'row'},el('a',{className:'btn main',textContent:'Unduh',href:src(a.file)}),del),
+    el('div',{className:'shots'},...a.shots.map(s=>el('img',{src:src(s),alt:'Cuplikan '+a.name}))),
+    el('div',{className:'glass',style:'margin-top:18px'},el('small',{textContent:'README.md'}),md));
+}
+
+async function put(path,file){
+  let sha;
+  try{sha=(await gh('/contents/'+path)).sha}catch(e){if(e.status!==404)throw e}
+  await gh('/contents/'+path,'PUT',{message:'unggah '+path,content:await b64(file),sha});
+  return path;
+}
+
+let meta={},autoIcon=null,job=0;
+async function detect(file){
+  const ext=file.name.split('.').pop().toLowerCase();
+  const fromApk=async f=>{
+    const r=await new AppInfoParser(f).parse(),label=r.application?.label;
+    return{name:[label].flat()[0],version:r.versionName,pkg:r.package,minSdk:r.usesSdk?.minSdkVersion,icon:r.icon};
+  };
+  if(ext==='apk')return fromApk(file);
+  const zip=await JSZip.loadAsync(file),read=async n=>zip.file(n)?JSON.parse(await zip.file(n).async('string')):null;
+  const j=await read('manifest.json')||await read('info.json');
+  let d={};
+  if(j)d={name:j.name||j.app_name,version:j.version_name||j.release_version,pkg:j.package_name||j.pname,minSdk:j.min_sdk_version||j.min_api};
+  else if(zip.file('base.apk'))d=await fromApk(new File([await zip.file('base.apk').async('blob')],'base.apk'));
+  if(zip.file('icon.png'))d.icon='data:image/png;base64,'+await zip.file('icon.png').async('base64');
+  return d;
+}
+$('up').apk.onchange=async e=>{
+  const f=$('up'),file=e.target.files[0],mine=++job,btn=f.querySelector('.main');
+  meta={};autoIcon=null;$('preview').hidden=true;f.icon.value=f.version.value=f.elements.name.value=f.readme.value='';
+  if(!file)return;
+  if(file.size>50*1048576)return say('File lebih dari 50 MB.');
+  btn.disabled=true;say('Membaca info aplikasi…');
+  let d={};
+  try{d=await detect(file)}catch(err){console.warn(err)}
+  if(d.icon)try{
+    const blob=await(await fetch(d.icon)).blob();
+    (await createImageBitmap(blob)).close();
+    if(mine===job){autoIcon=new File([blob],'icon.png');$('preview').src=d.icon;$('preview').hidden=false}
+  }catch{}
+  if(mine!==job)return;
+  meta={pkg:d.pkg||'',minSdk:d.minSdk||''};
+  f.elements.name.value=d.name||'';f.version.value=d.version||'';
+  f.readme.value=`# ${d.name||file.name}\n\n| Info | Nilai |\n| --- | --- |\n| Versi | ${d.version||'-'} |\n| Paket | ${d.pkg||'-'} |\n| Min SDK | ${d.minSdk||'-'} |\n| Ukuran | ${(file.size/1048576).toFixed(1)} MB |\n\n## Cara pasang\n\n1. Unduh file.\n2. Izinkan pemasangan dari sumber ini.\n3. ${/apk$/i.test(file.name)?'Buka file lalu pasang.':'Pasang dengan pemasang split APK.'}\n`;
+  btn.disabled=false;
+  say(autoIcon?'Info dan ikon terbaca. Periksa sebelum terbit.':'Ikon tidak terbaca, pilih ikon manual.');
+};
+
+$('up').onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.target,apk=f.apk.files[0],icon=f.icon.files[0]||autoIcon,shots=[...f.shots.files].slice(0,4),btn=f.querySelector('.main');
+  const name=f.elements.name.value.trim(),id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  const ext=x=>x.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(!/^(apk|xapk|apks|apkm)$/.test(ext(apk))||apk.size>50*1048576)return say('Pilih file APK/XAPK/APKS/APKM maksimal 50 MB.');
+  if(!icon)return say('Pilih ikon dulu.');
+  if(apps.some(x=>x.id===id)&&!confirm(name+' sudah ada. Perbarui?'))return;
+  btn.disabled=true;
+  try{
+    const dir=`apps/${id}/${Date.now()}`;
+    say('Mengunggah ikon…');const iconPath=await put(`${dir}/icon.${ext(icon)}`,icon);
+    const shotPaths=[];
+    for(const [i,s] of shots.entries()){say('Mengunggah cuplikan '+(i+1)+'…');shotPaths.push(await put(`${dir}/shot${i}.${ext(s)}`,s))}
+    say('Mengunggah file aplikasi, tunggu…');const file=await put(`${dir}/app.${ext(apk)}`,apk);
+    await put(`${dir}/README.md`,new Blob([f.readme.value]));
+    const item={...meta,readme:f.readme.value,id,name,version:f.version.value,category:f.category.value,desc:f.desc.value,size:(apk.size/1048576).toFixed(1)+' MB',icon:iconPath,shots:shotPaths,file};
+    await saveCatalog(l=>[item,...l.filter(x=>x.id!==id)]);
+    f.reset();autoIcon=null;meta={};$('preview').hidden=true;say('Terbit. Pengunjung lain melihatnya dalam beberapa menit.');location.hash=id;
+  }catch(err){say('Gagal: '+err.message)}
+  finally{btn.disabled=false}
+};
+
+async function load(){
+  try{apps=(await catalog()).list}catch(e){say('Gagal memuat: '+e.message)}
+  render();
+}
+$('login').onsubmit=async e=>{
+  e.preventDefault();token=$('token').value.trim();
+  try{
+    const repo=await gh('');
+    if(!repo.permissions?.push)throw new Error('akun ini tidak punya izin unggah');
+    sessionStorage.setItem('rak',token);e.target.reset();say('');load();
+  }catch(err){token='';say('Gagal masuk: '+err.message)}
+};
+$('out').onclick=()=>{sessionStorage.removeItem('rak');token='';say('');render()};
+$('burger').onclick=()=>$('menu').hidden=false;
+$('close').onclick=$('menu').onclick=()=>$('menu').hidden=true;
+$('sort').onchange=render;
+$('q').oninput=()=>render;
+onhashchange=()=>{say('');render();scrollTo(0,0)};
+load();
+</script>
+</body>
+</html>
