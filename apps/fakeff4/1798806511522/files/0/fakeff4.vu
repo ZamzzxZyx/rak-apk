@@ -1,0 +1,43 @@
+// ᘎ 𝗡𝗮𝗺𝗲 : Fake FF Squad 4
+// ᘎ 𝗖𝗿𝗲𝗮𝘁𝗼𝗿 : Azamzzx
+// ᘎ 𝗕𝗮𝘀𝗲 : https://api.nexadev.my(.)id
+// ᘎ 𝗦𝘂𝗺𝗯𝗲𝗿 : https://whatsapp.com/channel/0029Vb9a8Y3ISTkNjN6hXH2G
+// ✎ 𝗡𝗼𝘁𝗲 : Eror? fix sendiri ya
+
+masukan <arus>
+masukan <sistem>
+masukan <teks>
+
+// buang karakter kontrol dan kutip, lalu bungkus kutip agar aman untuk shell
+f bersih_input(s: teks) hasil teks {
+    keluar := "'"
+    n := teks::panjang(s)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(s, i)
+        kalau (b >= 32 dan b != 39 dan b != 127) {
+            keluar = keluar + teks::dari_byte(b + 0)
+        }
+        i = i + 1
+    }
+    balik keluar + "'"
+}
+
+fu() hasil angka {
+    kalau (sistem::arg_jumlah() < 5) {
+        arus::baris("Pakai: br jalankan fakeff4.vu <nickname1> <nickname2> <nickname3> <nickname4>")
+        balik 1
+    }
+    p0 := bersih_input(sistem::arg_ambil(1))
+    p1 := bersih_input(sistem::arg_ambil(2))
+    p2 := bersih_input(sistem::arg_ambil(3))
+    p3 := bersih_input(sistem::arg_ambil(4))
+    perintah := "curl -fsS -m 90 -G" + " --data-urlencode nickname1=" + p0 + " --data-urlencode nickname2=" + p1 + " --data-urlencode nickname3=" + p2 + " --data-urlencode nickname4=" + p3 + " -o fakeff4.png -w '%{content_type}' https://api.nexadev.my.id/api/fakeff4/ | grep -q '^image/'"
+    kalau (sistem::jalankan(perintah) != 0) {
+        sistem::jalankan("rm -f fakeff4.png")
+        arus::baris("Gagal membuat gambar")
+        balik 1
+    }
+    arus::baris("Tersimpan: fakeff4.png")
+    balik 0
+}
